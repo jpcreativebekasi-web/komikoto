@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gambarind - Platform Kreasi Visual</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #FAF5FF;
+      --fg: #1A1A2E;
+      --accent: #A855F7;
+      --sidebar: #581C87;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--fg); }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeInUp 0.5s ease-out forwards; }
+    .stagger-1 { animation-delay: 0.1s; opacity: 0; }
+    .stagger-2 { animation-delay: 0.2s; opacity: 0; }
+    .stagger-3 { animation-delay: 0.3s; opacity: 0; }
+    .stagger-4 { animation-delay: 0.4s; opacity: 0; }
+
+    .btn-action { transition: all 0.2s ease; transform-origin: center; }
+    .btn-action:hover { transform: translateY(-2px); }
+    .btn-action:active { transform: translateY(0) scale(0.98); }
+    .btn-action:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .card-hover { transition: all 0.3s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -10px rgba(88, 28, 135, 0.2); }
+
+    .sidebar-item { transition: all 0.2s ease; position: relative; overflow: hidden; }
+    .sidebar-item::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 4px; background: transparent; transition: all 0.2s ease; }
+    .sidebar-item.active::before { background: #FCD34D; }
+    .sidebar-item:hover { background: rgba(255,255,255,0.1); }
+    .sidebar-item.active { background: rgba(255,255,255,0.15); }
+
+    .bg-pattern {
+      background-image: radial-gradient(circle at 20% 50%, rgba(168, 85, 247, 0.08) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(220, 38, 38, 0.05) 0%, transparent 40%);
+    }
+    .tab-content { display: none; opacity: 0; }
+    .tab-content.active { display: block; animation: fadeInUp 0.4s ease-out forwards; }
+
+    input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 40px; }
+
+    .trait-btn.selected { background: #9333EA; color: white; border-color: #9333EA; }
+    .outline-item { border-left: 3px solid #A855F7; transition: all 0.2s ease; }
+    
+    .img-output {
+      min-height: 280px;
+      background: linear-gradient(135deg, #f5f5f5 0%, #ebebeb 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .img-output img { max-width: 100%; max-height: 400px; object-fit: contain; }
+
+    .ai-btn { 
+      display: inline-flex; align-items: center; gap: 4px; 
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      transition: all 0.2s; border: none; cursor: pointer;
+    }
+    .ai-btn:hover { transform: translateY(-1px); }
+
+    /* Markdown Preview Styling */
+    .markdown-preview h1, .markdown-preview h2, .markdown-preview h3 { font-weight: 700; color: #581C87; margin-top: 1em; margin-bottom: 0.5em; }
+    .markdown-preview h1 { font-size: 1.5rem; border-bottom: 2px solid #E9D5FF; padding-bottom: 0.3em; }
+    .markdown-preview h2 { font-size: 1.25rem; }
+    .markdown-preview h3 { font-size: 1.1rem; color: #7C3AED; }
+    .markdown-preview p { margin-bottom: 0.8em; line-height: 1.6; }
+    .markdown-preview strong { font-weight: 700; color: #1A1A2E; }
+    .markdown-preview ul, .markdown-preview ol { margin-left: 1.5em; margin-bottom: 0.8em; }
+    .markdown-preview li { margin-bottom: 0.3em; }
+    .markdown-preview { white-space: normal; }
+  </style>
+</head>
+<body class="min-h-screen bg-pattern">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 bg-gradient-to-b from-[#581C87] to-[#3B0764] text-white flex flex-col fixed h-full z-50 transition-transform duration-300 lg:translate-x-0 -translate-x-full">
+      <div class="p-6 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </div>
+          <h1 class="font-display text-2xl font-bold"><span class="text-red-400">Gamba</span><span class="text-yellow-400">Ind</span></h1>
+        </div>
+        <p class="text-xs text-white/50 mt-2">Platform Kreasi Visual</p>
+      </div>
+      
+      <nav class="flex-1 py-4">
+        <ul class="space-y-1 px-3">
+          <li><button onclick="switchTab('story')" data-tab="story" class="sidebar-item active w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg><span class="font-medium">Story Creator</span></button></li>
+          <li><button onclick="switchTab('character')" data-tab="character" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><span class="font-medium">Character Maker</span></button></li>
+          <li><button onclick="switchTab('execution')" data-tab="execution" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span class="font-medium">Eksekusi</span></button></li>
+          <li><button onclick="switchTab('cover')" data-tab="cover" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg><span class="font-medium">Cover Generator</span></button></li>
+          <li><button onclick="switchTab('poster')" data-tab="poster" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg><span class="font-medium">Poster Maker</span></button></li>
+        </ul>
+      </nav>
+      
+      <div class="p-3 border-t border-white/10">
+        <button onclick="switchTab('settings')" data-tab="settings" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><span class="font-medium">Settings</span></button>
+      </div>
+    </aside>
+
+    <button id="menuBtn" onclick="toggleSidebar()" class="lg:hidden fixed top-4 left-4 z-50 w-10 h-10 bg-[#581C87] text-white rounded-lg flex items-center justify-center shadow-lg">
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+
+    <main class="flex-1 lg:ml-64 p-4 lg:p-8">
+      <!-- Tab 1: Story Creator -->
+      <div id="tab-story" class="tab-content active">
+        <div class="max-w-7xl mx-auto space-y-6">
+          <div class="animate-in stagger-1">
+            <h2 class="font-display text-3xl lg:text-4xl font-bold text-[#581C87]">Story Creator</h2>
+            <p class="text-gray-600 mt-2">Generate sinopsis dan outline lengkap dalam format Markdown yang rapi</p>
+          </div>
+
+          <!-- Input Section -->
+          <div class="animate-in stagger-2 bg-white rounded-2xl p-6 shadow-lg card-hover border border-purple-100">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl bg-red-500 text-white flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              </div>
+              <h3 class="font-display text-xl font-semibold">Box Ide</h3>
+            </div>
+            <div class="grid lg:grid-cols-3 gap-4">
+              <div class="lg:col-span-3">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Ide Cerita</label>
+                <textarea id="storyIdea" rows="3" class="w-full px-4 py-3 rounded-xl border border-purple-200 focus:border-purple-500 resize-none" placeholder="Tuliskan ide cerita Anda..."></textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah Halaman</label>
+                <input type="number" id="pageCount" min="1" max="50" value="10" class="w-full px-4 py-3 rounded-xl border border-purple-200">
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nama Tokoh Utama</label>
+                <input type="text" id="mainCharacter" class="w-full px-4 py-3 rounded-xl border border-purple-200" placeholder="Nama tokoh...">
+              </div>
+            </div>
+            <button onclick="generateFullStory()" class="btn-action mt-4 w-full px-4 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Generate Cerita Lengkap (Sinopsis & Outline)
+            </button>
+          </div>
+
+          <!-- Markdown Editor Section -->
+          <div id="storyEditorContainer" class="hidden animate-in stagger-3 bg-white rounded-2xl p-6 shadow-lg border border-purple-100">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-4">
+              <h3 class="font-display text-xl font-semibold">Editor Markdown</h3>
+              <div class="flex gap-2">
+                <button onclick="copyPrompt('outlineText')" class="btn-action px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm">Copy</button>
+                <button onclick="downloadOutlinePDF()" class="btn-action px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm">PDF</button>
+                <button onclick="saveOutline()" class="btn-action px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm">Simpan</button>
+              </div>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-6">
+              <!-- Raw Markdown Editor -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Edit Markdown (Teks Mentah)</label>
+                <textarea id="outlineText" rows="20" class="w-full px-4 py-3 rounded-xl border border-purple-200 focus:border-purple-500 resize-none font-mono text-sm" oninput="updateMarkdownPreview()" placeholder="Hasil generate akan muncul di sini..."></textarea>
+              </div>
+              
+              <!-- Markdown Preview -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Preview</label>
+                <div id="markdownPreview" class="markdown-preview w-full h-[515px] overflow-y-auto p-6 bg-gray-50 rounded-xl border border-purple-200 text-sm"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saved Outlines List -->
+          <div class="bg-white rounded-2xl p-6 shadow-lg border border-purple-100">
+            <h3 class="font-display text-xl font-semibold mb-4">Outline Tersimpan</h3>
+            <div id="savedOutlinesList" class="space-y-3 max-h-[300px] overflow-y-auto"><div class="text-center py-8 text-gray-400"><p>Belum ada outline tersimpan</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Character Maker -->
+      <div id="tab-character" class="tab-content">
+        <div class="max-w-6xl mx-auto space-y-6">
+          <div class="animate-in stagger-1"><h2 class="font-display text-3xl lg:text-4xl font-bold text-[#581C87]">Character Maker</h2><p class="text-gray-600 mt-2">Buat karakter visual dengan detail kustom</p></div>
+          
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="animate-in stagger-2 bg-white rounded-2xl p-6 shadow-lg card-hover border border-purple-100">
+              <h3 class="font-display text-xl font-semibold mb-4">Detail Karakter</h3>
+              <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                  <div><label class="block text-sm font-medium text-gray-700 mb-1">Nama</label><input type="text" id="charName" class="w-full px-4 py-2.5 rounded-xl border border-purple-200" placeholder="Nama..."></div>
+                  <div><label class="block text-sm font-medium text-gray-700 mb-1">Gender</label><select id="charGender" class="w-full px-4 py-2.5 rounded-xl border border-purple-200 bg-white"><option value="laki-laki">Laki-laki</option><option value="perempuan">Perempuan</option></select></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div><label class="block text-sm font-medium text-gray-700 mb-1">Usia</label><select id="charAge" class="w-full px-4 py-2.5 rounded-xl border border-purple-200 bg-white"><option value="anak-anak">Anak-anak</option><option value="remaja">Remaja</option><option value="dewasa" selected>Dewasa</option></select></div>
+                  <div><label class="block text-sm font-medium text-gray-700 mb-1">Kategori</label><select id="charCategory" class="w-full px-4 py-2.5 rounded-xl border border-purple-200 bg-white"><option value="protagonis">Protagonis</option><option value="antagonis">Antagonis</option></select></div>
+                </div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Sifat Karakter</label><div id="traitContainer" class="flex flex-wrap gap-2">
+                  <button type="button" onclick="toggleTrait(this, 'pemberani')" class="trait-btn px-3 py-1.5 rounded-full border border-purple-200 text-sm hover:bg-purple-100">Pemberani</button>
+                  <button type="button" onclick="toggleTrait(this, 'jujur')" class="trait-btn px-3 py-1.5 rounded-full border border-purple-200 text-sm hover:bg-purple-100">Jujur</button>
+                  <button type="button" onclick="toggleTrait(this, 'pemimpin')" class="trait-btn px-3 py-1.5 rounded-full border border-purple-200 text-sm hover:bg-purple-100">Pemimpin</button>
+                  <button type="button" onclick="toggleTrait(this, 'pintar')" class="trait-btn px-3 py-1.5 rounded-full border border-purple-200 text-sm hover:bg-purple-100">Pintar</button>
+                  <button type="button" onclick="toggleTrait(this, 'baik hati')" class="trait-btn px-3 py-1.5 rounded-full border border-purple-200 text-sm hover:bg-purple-100">Baik Hati</button>
+                  <button type="button" onclick="toggleTrait(this, 'pendiam')" class="trait-btn px-3 py-1.5 rounded-full border border-purple-200 text-sm hover:bg-purple-100">Pendiam</button>
+                  <button type="button" onclick="toggleTrait(this, 'nakal')" class="trait-btn px-3 py-1.5 rounded-full border border-purple-200 text-sm hover:bg-purple-100">Nakal</button>
+                  <button type="button" onclick="toggleTrait(this, 'licik')" class="trait-btn px-3 py-1.5 rounded-full border border-purple-200 text-sm hover:bg-purple-100">Licik</button>
+                </div></div>
+                
+                <div class="p-4 bg-purple-50 rounded-xl space-y-3">
+                  <p class="text-sm font-semibold text-purple-700">Detail Penampilan</p>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs text-gray-600 mb-1">Rambut</label><input type="text" id="charHair" class="w-full px-3 py-2 rounded-lg border border-purple-200 text-sm" placeholder="hitam pendek"></div>
+                    <div><label class="block text-xs text-gray-600 mb-1">Wajah</label><input type="text" id="charFace" class="w-full px-3 py-2 rounded-lg border border-purple-200 text-sm" placeholder="mata tajam"></div>
+                    <div><label class="block text-xs text-gray-600 mb-1">Pakaian</label><input type="text" id="charClothes" class="w-full px-3 py-2 rounded-lg border border-purple-200 text-sm" placeholder="jas hitam"></div>
+                    <div><label class="block text-xs text-gray-600 mb-1">Aksesoris</label><input type="text" id="charAccessories" class="w-full px-3 py-2 rounded-lg border border-purple-200 text-sm" placeholder="kacamata"></div>
+                  </div>
+                  <div><label class="block text-xs text-gray-600 mb-1">Prompt Tambahan</label><textarea id="charCustomPrompt" rows="2" class="w-full px-3 py-2 rounded-lg border border-purple-200 text-sm" placeholder="Instruksi khusus..."></textarea></div>
+                </div>
+
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Gaya Gambar</label><select id="charStyle" class="w-full px-4 py-2.5 rounded-xl border border-purple-200 bg-white">
+                  <option value="manga anime style">Manga</option>
+                  <option value="3D render realistic">3D</option>
+                  <option value="american cartoon style">Kartun Amerika</option>
+                  <option value="fantasy art digital painting">Fantasi</option>
+                  <option value="realistic portrait photography">Realistis</option>
+                </select></div>
+                
+                <button onclick="generateCharacter()" class="btn-action w-full px-4 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-medium">Generate Prompt</button>
+              </div>
+            </div>
+
+            <div class="animate-in stagger-3 bg-white rounded-2xl p-6 shadow-lg card-hover border border-purple-100">
+              <h3 class="font-display text-xl font-semibold mb-4">Karakter Tersimpan</h3>
+              <div id="savedCharactersList" class="space-y-3 max-h-[350px] overflow-y-auto"><div class="text-center py-8 text-gray-400"><p>Belum ada karakter tersimpan</p></div></div>
+            </div>
+          </div>
+
+          <div id="characterOutput" class="hidden animate-in stagger-4 bg-white rounded-2xl p-6 shadow-lg border border-purple-100">
+            <h3 class="font-display text-xl font-semibold mb-4">Prompt Karakter</h3>
+            <div class="grid lg:grid-cols-2 gap-6">
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                  <span class="font-medium text-gray-700 text-sm">Prompt (Edit sesuai kebutuhan)</span>
+                  <div class="flex gap-2 flex-wrap">
+                    <button onclick="copyPrompt('charPrompt')" class="ai-btn bg-gray-200 hover:bg-gray-300 text-gray-700">Copy</button>
+                    <button onclick="copyAndOpenAI('charPrompt', 'gemini')" class="ai-btn bg-red-500 hover:bg-red-600 text-white">Gemini</button>
+                    <button onclick="copyAndOpenAI('charPrompt', 'grok')" class="ai-btn bg-gray-900 hover:bg-black text-white">Grok</button>
+                  </div>
+                </div>
+                <textarea id="charPrompt" rows="6" class="w-full p-3 bg-white rounded-lg border text-sm resize-none focus:border-purple-500"></textarea>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-medium text-gray-700 text-sm">Generate via API</span>
+                  <button onclick="generateImage('charPrompt', 'charImageOutput', 'charImageActions')" class="ai-btn bg-blue-500 hover:bg-blue-600 text-white">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                    Generate
+                  </button>
+                </div>
+                <div id="charImageOutput" class="img-output"><span class="text-gray-400 text-sm">Hasil gambar akan muncul di sini</span></div>
+                <div id="charImageActions" class="hidden mt-3"><button onclick="downloadImage('charImageOutput', 'karakter')" class="btn-action w-full px-3 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg text-sm">Download PNG</button></div>
+              </div>
+            </div>
+            <div class="mt-4"><button onclick="saveCharacter()" class="btn-action w-full px-4 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-medium">Simpan Karakter</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Eksekusi -->
+      <div id="tab-execution" class="tab-content">
+        <div class="max-w-6xl mx-auto space-y-6">
+          <div class="animate-in stagger-1"><h2 class="font-display text-3xl lg:text-4xl font-bold text-[#581C87]">Eksekusi</h2><p class="text-gray-600 mt-2">Generate visual untuk setiap halaman</p></div>
+          
+          <div class="animate-in stagger-2 bg-white rounded-2xl p-6 shadow-lg border border-purple-100">
+            <h3 class="font-display text-xl font-semibold mb-4">Pilih Outline</h3>
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div><label class="block text-sm font-medium text-gray-700 mb-1">Judul Cerita</label><select id="outlineSelect" onchange="loadSelectedOutline()" class="w-full px-4 py-2.5 rounded-xl border border-purple-200 bg-white"><option value="">-- Pilih Outline --</option></select></div>
+              <div><label class="block text-sm font-medium text-gray-700 mb-1">Halaman</label><select id="pageSelect" onchange="loadSelectedPage()" class="w-full px-4 py-2.5 rounded-xl border border-purple-200 bg-white"><option value="">-- Pilih Halaman --</option></select></div>
+            </div>
+          </div>
+
+          <div class="animate-in stagger-3 bg-white rounded-2xl p-6 shadow-lg border border-purple-100">
+            <h3 class="font-display text-xl font-semibold mb-4">Pilih Karakter</h3>
+            <div id="execCharList" class="space-y-2 max-h-[200px] overflow-y-auto p-2 bg-gray-50 rounded-xl mb-4"><p class="text-gray-400 text-sm">Belum ada karakter</p></div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1">Prompt Tambahan untuk Scene</label><textarea id="execCustomPrompt" rows="2" class="w-full px-4 py-2 rounded-xl border border-purple-200 text-sm" placeholder="Instruksi khusus..."></textarea></div>
+          </div>
+
+          <div class="animate-in stagger-4 bg-white rounded-2xl p-6 shadow-lg border border-purple-100">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-4">
+              <h3 class="font-display text-xl font-semibold">Prompt Halaman</h3>
+              <div class="flex gap-2 items-center">
+                <button onclick="prevPage()" class="px-3 py-2 bg-gray-100 rounded-lg hover:bg-gray-200"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <span id="currentPageIndicator" class="px-4 py-2 bg-purple-100 rounded-lg font-medium text-purple-700">Halaman 1</span>
+                <button onclick="nextPage()" class="px-3 py-2 bg-gray-100 rounded-lg hover:bg-gray-200"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+              </div>
+            </div>
+            <div class="grid lg:grid-cols-2 gap-6">
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                  <span class="font-medium text-gray-700 text-sm">Prompt</span>
+                  <div class="flex gap-2 flex-wrap">
+                    <button onclick="copyPrompt('execPrompt')" class="ai-btn bg-gray-200 hover:bg-gray-300 text-gray-700">Copy</button>
+                    <button onclick="copyAndOpenAI('execPrompt', 'gemini')" class="ai-btn bg-red-500 hover:bg-red-600 text-white">Gemini</button>
+                    <button onclick="copyAndOpenAI('execPrompt', 'grok')" class="ai-btn bg-gray-900 hover:bg-black text-white">Grok</button>
+                  </div>
+                </div>
+                <textarea id="execPrompt" rows="6" class="w-full p-3 bg-white rounded-lg border text-sm resize-none focus:border-purple-500"></textarea>
+                <button onclick="generatePagePromptManually()" class="mt-2 w-full px-3 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg text-sm">Generate Ulang Prompt</button>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-medium text-gray-700 text-sm">Generate via API</span>
+                  <button onclick="generateImage('execPrompt', 'execImageOutput', 'execImageActions')" class="ai-btn bg-blue-500 hover:bg-blue-600 text-white">Generate</button>
+                </div>
+                <div id="execImageOutput" class="img-output"><span class="text-gray-400 text-sm">Hasil gambar</span></div>
+                <div id="execImageActions" class="hidden mt-3 flex gap-2">
+                  <button onclick="downloadImage('execImageOutput', 'halaman')" class="flex-1 px-3 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg text-sm">Download</button>
+                  <button onclick="savePageImage()" class="flex-1 px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm">Save</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Cover Generator -->
+      <div id="tab-cover" class="tab-content">
+        <div class="max-w-6xl mx-auto space-y-6">
+          <div class="animate-in stagger-1"><h2 class="font-display text-3xl lg:text-4xl font-bold text-[#581C87]">Cover Generator</h2><p class="text-gray-600 mt-2">Buat cover komik atau cerita yang menarik</p></div>
+          
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="animate-in stagger-2 bg-white rounded-2xl p-6 shadow-lg card-hover border border-purple-100">
+              <h3 class="font-display text-xl font-semibold mb-4">Detail Cover</h3>
+              <div class="space-y-4">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Judul Cerita</label><input type="text" id="coverTitle" class="w-full px-4 py-3 rounded-xl border border-purple-200" placeholder="Judul komik..."></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Sinopsis / Deskripsi Cover</label><textarea id="coverDesc" rows="3" class="w-full px-4 py-3 rounded-xl border border-purple-200 resize-none" placeholder="Deskripsi singkat..."></textarea></div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Karakter di Cover</label>
+                  <div id="coverCharList" class="space-y-2 max-h-[150px] overflow-y-auto p-2 bg-gray-50 rounded-xl"><p class="text-gray-400 text-sm">Belum ada karakter tersimpan</p></div>
+                </div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Gaya Cover</label><select id="coverStyle" class="w-full px-4 py-3 rounded-xl border border-purple-200 bg-white">
+                  <option value="komik manga action">Manga Action</option>
+                  <option value="fantasy epic illustration">Fantasy Epic</option>
+                  <option value="minimalist modern design">Minimalist Modern</option>
+                  <option value="vintage retro comic">Vintage Retro</option>
+                  <option value="watercolor artistic">Watercolor Artistic</option>
+                </select></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Prompt Tambahan</label><textarea id="coverCustomPrompt" rows="2" class="w-full px-4 py-2 rounded-xl border border-purple-200 text-sm" placeholder="Instruksi khusus..."></textarea></div>
+                <button onclick="generateCover()" class="btn-action w-full px-4 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium">Generate Prompt Cover</button>
+              </div>
+            </div>
+
+            <div class="animate-in stagger-3 bg-white rounded-2xl p-6 shadow-lg card-hover border border-purple-100">
+              <h3 class="font-display text-xl font-semibold mb-4">Preview Cover</h3>
+              <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                  <span class="font-medium text-gray-700 text-sm">Prompt Cover</span>
+                  <div class="flex gap-2 flex-wrap">
+                    <button onclick="copyPrompt('coverPrompt')" class="ai-btn bg-gray-200 hover:bg-gray-300 text-gray-700">Copy</button>
+                    <button onclick="copyAndOpenAI('coverPrompt', 'gemini')" class="ai-btn bg-red-500 hover:bg-red-600 text-white">Gemini</button>
+                    <button onclick="copyAndOpenAI('coverPrompt', 'grok')" class="ai-btn bg-gray-900 hover:bg-black text-white">Grok</button>
+                  </div>
+                </div>
+                <textarea id="coverPrompt" rows="5" class="w-full p-3 bg-white rounded-lg border text-sm resize-none focus:border-purple-500"></textarea>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-medium text-gray-700 text-sm">Generate via API</span>
+                  <button onclick="generateImage('coverPrompt', 'coverImageOutput', 'coverImageActions')" class="ai-btn bg-blue-500 hover:bg-blue-600 text-white">Generate</button>
+                </div>
+                <div id="coverImageOutput" class="img-output"><span class="text-gray-400 text-sm">Hasil cover</span></div>
+                <div id="coverImageActions" class="hidden mt-3 flex gap-2">
+                  <button onclick="downloadImage('coverImageOutput', 'cover')" class="flex-1 px-3 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg text-sm">Download</button>
+                  <button onclick="saveCover()" class="flex-1 px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm">Simpan</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-lg border border-purple-100">
+            <h3 class="font-display text-xl font-semibold mb-4">Cover Tersimpan</h3>
+            <div id="savedCoversList" class="grid grid-cols-2 md:grid-cols-4 gap-4"><div class="text-center py-8 text-gray-400 col-span-full"><p>Belum ada cover tersimpan</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Poster Maker -->
+      <div id="tab-poster" class="tab-content">
+        <div class="max-w-6xl mx-auto space-y-6">
+          <div class="animate-in stagger-1"><h2 class="font-display text-3xl lg:text-4xl font-bold text-[#581C87]">Poster Maker</h2><p class="text-gray-600 mt-2">Buat poster menarik</p></div>
+          
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="animate-in stagger-2 bg-white rounded-2xl p-6 shadow-lg card-hover border border-purple-100">
+              <h3 class="font-display text-xl font-semibold mb-4">Detail Poster</h3>
+              <div class="space-y-4">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label><textarea id="posterDesc" rows="4" class="w-full px-4 py-3 rounded-xl border border-purple-200 resize-none" placeholder="Deskripsi poster..."></textarea></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Jenis</label><select id="posterType" class="w-full px-4 py-3 rounded-xl border border-purple-200 bg-white">
+                  <option value="edukasi">Edukasi</option>
+                  <option value="pengumuman">Pengumuman</option>
+                  <option value="marketing">Marketing</option>
+                  <option value="infografis">Infografis</option>
+                </select></div>
+                <button onclick="generatePoster()" class="btn-action w-full px-4 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium">Generate Prompt Poster</button>
+              </div>
+            </div>
+
+            <div class="animate-in stagger-3 bg-white rounded-2xl p-6 shadow-lg card-hover border border-purple-100">
+              <h3 class="font-display text-xl font-semibold mb-4">Prompt Poster</h3>
+              <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                  <span class="font-medium text-gray-700 text-sm">Prompt</span>
+                  <div class="flex gap-2 flex-wrap">
+                    <button onclick="copyPrompt('posterPrompt')" class="ai-btn bg-gray-200 hover:bg-gray-300 text-gray-700">Copy</button>
+                    <button onclick="copyAndOpenAI('posterPrompt', 'gemini')" class="ai-btn bg-red-500 hover:bg-red-600 text-white">Gemini</button>
+                    <button onclick="copyAndOpenAI('posterPrompt', 'grok')" class="ai-btn bg-gray-900 hover:bg-black text-white">Grok</button>
+                  </div>
+                </div>
+                <textarea id="posterPrompt" rows="5" class="w-full p-3 bg-white rounded-lg border text-sm resize-none focus:border-purple-500"></textarea>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-medium text-gray-700 text-sm">Generate via API</span>
+                  <button onclick="generateImage('posterPrompt', 'posterImageOutput', 'posterImageActions')" class="ai-btn bg-blue-500 hover:bg-blue-600 text-white">Generate</button>
+                </div>
+                <div id="posterImageOutput" class="img-output"><span class="text-gray-400 text-sm">Hasil poster</span></div>
+                <div id="posterImageActions" class="hidden mt-3 flex gap-2">
+                  <button onclick="downloadImage('posterImageOutput', 'poster')" class="flex-1 px-3 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg text-sm">Download</button>
+                  <button onclick="savePoster()" class="flex-1 px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm">Simpan</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 6: Settings -->
+      <div id="tab-settings" class="tab-content">
+        <div class="max-w-2xl mx-auto space-y-6">
+          <div class="animate-in stagger-1"><h2 class="font-display text-3xl lg:text-4xl font-bold text-[#581C87]">Settings</h2><p class="text-gray-600 mt-2">Konfigurasi API & Model</p></div>
+          
+          <div class="animate-in stagger-2 bg-white rounded-2xl p-6 shadow-lg border border-purple-100">
+            <h3 class="font-display text-xl font-semibold mb-6">Pengaturan API Teks (Gemini & Groq)</h3>
+            <div class="space-y-6">
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Nama Penulis</label><input type="text" id="authorName" class="w-full px-4 py-3 rounded-xl border border-purple-200" placeholder="Nama Anda..."></div>
+              
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Gemini API Key</label><div class="relative"><input type="password" id="geminiApiKey" class="w-full px-4 py-3 pr-12 rounded-xl border border-purple-200" placeholder="AIza..."><button type="button" onclick="toggleVisibility('geminiApiKey')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p class="mt-1 text-xs text-gray-500">aistudio.google.com/app/apikey</p></div>
+              
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Gemini Model ID</label><input type="text" id="geminiModelId" class="w-full px-4 py-3 rounded-xl border border-purple-200" placeholder="gemini-2.5-flash"></div>
+
+              <hr class="border-purple-100">
+
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Groq API Key (Fallback Otomatis)</label><div class="relative"><input type="password" id="groqApiKey" class="w-full px-4 py-3 pr-12 rounded-xl border border-purple-200" placeholder="gsk_..."><button type="button" onclick="toggleVisibility('groqApiKey')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p class="mt-1 text-xs text-gray-500">console.groq.com/keys | Jika Gemini error/limit, otomatis pakai Groq</p></div>
+              
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Groq Model ID</label><input type="text" id="groqModelId" class="w-full px-4 py-3 rounded-xl border border-purple-200" placeholder="llama-3.3-70b-versatile" value="llama-3.3-70b-versatile"></div>
+            </div>
+          </div>
+
+          <div class="animate-in stagger-3 bg-white rounded-2xl p-6 shadow-lg border border-purple-100">
+            <h3 class="font-display text-xl font-semibold mb-6">Pengaturan API Gambar (Hugging Face)</h3>
+            <div class="space-y-6">
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Hugging Face Token</label><div class="relative"><input type="password" id="hfApiKey" class="w-full px-4 py-3 pr-12 rounded-xl border border-purple-200" placeholder="hf_..."><button type="button" onclick="toggleVisibility('hfApiKey')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p class="mt-1 text-xs text-gray-500">huggingface.co/settings/tokens</p></div>
+              
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Model Gambar Default</label>
+                <select id="defaultImageModel" class="w-full px-4 py-3 rounded-xl border border-purple-200 bg-white">
+                  <optgroup label="FLUX Series (Terbaik)">
+                    <option value="black-forest-labs/FLUX.1-schnell">FLUX.1 Schnell (Cepat, Bagus)</option>
+                    <option value="black-forest-labs/FLUX.1-dev">FLUX.1 Dev (Detail, Lambat)</option>
+                  </optgroup>
+                  <optgroup label="Stable Diffusion (Stabil)">
+                    <option value="stabilityai/stable-diffusion-xl-base-1.0">SDXL Base (Recommended)</option>
+                    <option value="Lykon/dreamshaper-8">DreamShaper 8 (Ilustrasi)</option>
+                    <option value="SG161222/Realistic_Vision_V6.0_B1_noVAE">Realistic Vision (Photorealistic)</option>
+                  </optgroup>
+                  <optgroup label="Artistic Style">
+                    <option value="prompthero/openjourney-v4">OpenJourney v4 (Midjourney Style)</option>
+                    <option value="stablediffusionapi/anything-v5">Anything V5 (Anime/Manga)</option>
+                  </optgroup>
+                </select>
+                <p class="mt-1 text-xs text-gray-500">Pilih model sesuai kebutuhan. FLUX paling bagus tapi boros limit.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="animate-in stagger-4 flex justify-end">
+            <button onclick="saveSettings()" class="btn-action w-full px-4 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-medium">Simpan Semua Settings</button>
+          </div>
+          
+          <div class="bg-white rounded-2xl p-6 shadow-lg border border-purple-100">
+            <h3 class="font-display text-xl font-semibold mb-4">Data Management</h3>
+            <div class="flex gap-3">
+              <button onclick="exportData()" class="btn-action flex-1 px-4 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-medium">Export Data</button>
+              <button onclick="clearAllData()" class="btn-action px-4 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium">Clear All</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 right-4 px-6 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
+  <div id="loadingOverlay" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden"><div class="bg-white rounded-2xl p-8 flex flex-col items-center"><div class="w-12 h-12 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin"></div><p id="loadingText" class="mt-4 text-gray-700 font-medium">Memproses...</p></div></div>
+
+  <script>
+    // ==================== DATA STORE ====================
+    let appData = {
+      settings: { 
+        authorName: '', 
+        geminiApiKey: '', 
+        geminiModelId: 'gemini-2.5-flash', 
+        hfApiKey: '',
+        defaultImageModel: 'black-forest-labs/FLUX.1-schnell',
+        groqApiKey: '',
+        groqModelId: 'llama-3.3-70b-versatile'
+      },
+      outlines: [], characters: [], posters: [], covers: []
+    };
+    let currentOutline = null;
+    let currentPageIndex = 0;
+    let selectedTraits = [];
+    let generatedImages = {};
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => { loadData(); updateAllSelects(); });
+
+    function loadData() {
+      const saved = localStorage.getItem('gambarind_data_v4');
+      if (saved) { 
+        try { 
+          appData = JSON.parse(saved); 
+          appData.settings = appData.settings || {}; 
+          appData.outlines = appData.outlines || []; 
+          appData.characters = appData.characters || []; 
+          appData.posters = appData.posters || []; 
+          appData.covers = appData.covers || []; 
+        } catch(e) {} 
+      }
+      document.getElementById('authorName').value = appData.settings.authorName || '';
+      document.getElementById('geminiApiKey').value = appData.settings.geminiApiKey || '';
+      document.getElementById('geminiModelId').value = appData.settings.geminiModelId || 'gemini-2.5-flash';
+      document.getElementById('hfApiKey').value = appData.settings.hfApiKey || '';
+      document.getElementById('defaultImageModel').value = appData.settings.defaultImageModel || 'black-forest-labs/FLUX.1-schnell';
+      document.getElementById('groqApiKey').value = appData.settings.groqApiKey || '';
+      document.getElementById('groqModelId').value = appData.settings.groqModelId || 'llama-3.3-70b-versatile';
+    }
+    function saveData() { localStorage.setItem('gambarind_data_v4', JSON.stringify(appData)); }
+
+    // ==================== UI UTILITIES ====================
+    function showToast(msg, type='success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed bottom-4 right-4 px-6 py-3 rounded-xl shadow-lg transform transition-all duration-300 z-50 ${type==='success'?'bg-green-500 text-white':type==='error'?'bg-red-500 text-white':'bg-blue-500 text-white'}`;
+      t.style.transform = 'translateY(0)'; t.style.opacity = '1';
+      setTimeout(() => { t.style.transform = 'translateY(20px)'; t.style.opacity = '0'; }, 3000);
+    }
+    function showLoading(text='Memproses...') { document.getElementById('loadingText').textContent = text; document.getElementById('loadingOverlay').classList.remove('hidden'); }
+    function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+    function toggleVisibility(id) { const el = document.getElementById(id); el.type = el.type === 'password' ? 'text' : 'password'; }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.sidebar-item').forEach(i => { i.classList.remove('active'); if(i.dataset.tab===tabId) i.classList.add('active'); });
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      if (window.innerWidth < 1024) document.getElementById('sidebar').classList.add('-translate-x-full');
+      if (tabId === 'execution') updateAllSelects();
+      if (tabId === 'cover') updateCoverCharList();
+    }
+
+    function updateAllSelects() {
+      const os = document.getElementById('outlineSelect');
+      if(os) os.innerHTML = '<option value="">-- Pilih Outline --</option>' + appData.outlines.map((o,i) => `<option value="${i}">${o.title}</option>`).join('');
+      
+      const ecl = document.getElementById('execCharList');
+      if(ecl) ecl.innerHTML = appData.characters.length === 0 ? '<p class="text-gray-400 text-sm">Belum ada karakter</p>' : appData.characters.map((c,i) => `<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="${i}" class="exec-char-cb w-4 h-4 rounded border-purple-300 text-purple-600"><span class="text-sm">${c.name} <span class="text-gray-400">(${c.category})</span></span></label>`).join('');
+      
+      updateSavedLists();
+    }
+    
+    function updateCoverCharList() {
+      const ccl = document.getElementById('coverCharList');
+      if(ccl) ccl.innerHTML = appData.characters.length === 0 ? '<p class="text-gray-400 text-sm">Belum ada karakter</p>' : appData.characters.map((c,i) => `<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="${i}" class="cover-char-cb w-4 h-4 rounded border-purple-300 text-purple-600"><span class="text-sm">${c.name}</span></label>`).join('');
+    }
+
+    function updateSavedLists() {
+      const ol = document.getElementById('savedOutlinesList');
+      if(ol) ol.innerHTML = appData.outlines.length === 0 ? '<div class="text-center py-8 text-gray-400"><p>Belum ada outline</p></div>' : appData.outlines.map((o,i) => `<div class="outline-item p-4 bg-white rounded-xl border flex justify-between items-center"><div><p class="font-medium">${o.title}</p><p class="text-xs text-gray-500">${o.pages?.length || 0} halaman</p></div><div class="flex gap-2"><button onclick="loadOutline(${i})" class="text-blue-500 p-2"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button onclick="deleteOutline(${i})" class="text-red-500 p-2"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button></div></div>`).join('');
+      
+      const cl = document.getElementById('savedCharactersList');
+      if(cl) cl.innerHTML = appData.characters.length === 0 ? '<div class="text-center py-8 text-gray-400"><p>Belum ada karakter</p></div>' : appData.characters.map((c,i) => `<div class="flex items-center gap-3 p-3 bg-purple-50 rounded-xl"><div class="w-10 h-10 rounded-lg bg-purple-200 flex items-center justify-center overflow-hidden">${c.image?`<img src="${c.image}" class="w-full h-full object-cover">`:`<span class="text-purple-600 font-bold text-sm">${c.name.charAt(0)}</span>`}</div><div class="flex-1 min-w-0"><p class="font-medium truncate text-sm">${c.name}</p><p class="text-xs text-gray-500">${c.category}</p></div><button onclick="deleteCharacter(${i})" class="text-red-500 p-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button></div>`).join('');
+      
+      const cvl = document.getElementById('savedCoversList');
+      if(cvl) cvl.innerHTML = appData.covers.length === 0 ? '<div class="text-center py-8 text-gray-400 col-span-full"><p>Belum ada cover</p></div>' : appData.covers.map((c,i) => `<div class="bg-purple-50 rounded-xl overflow-hidden border border-purple-100"><div class="aspect-[3/4] flex items-center justify-center">${c.image?`<img src="${c.image}" class="w-full h-full object-cover">`:'<span class="text-gray-400 text-sm">No image</span>'}</div><div class="p-2 flex items-center justify-between"><p class="text-xs font-medium truncate">${c.title || 'Cover'}</p><button onclick="deleteCover(${i})" class="text-red-500"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button></div></div>`).join('');
+    }
+
+    // ==================== SETTINGS ====================
+    function saveSettings() {
+      appData.settings.authorName = document.getElementById('authorName').value;
+      appData.settings.geminiApiKey = document.getElementById('geminiApiKey').value;
+      appData.settings.geminiModelId = document.getElementById('geminiModelId').value;
+      appData.settings.hfApiKey = document.getElementById('hfApiKey').value;
+      appData.settings.defaultImageModel = document.getElementById('defaultImageModel').value;
+      appData.settings.groqApiKey = document.getElementById('groqApiKey').value;
+      appData.settings.groqModelId = document.getElementById('groqModelId').value;
+      saveData();
+      showToast('Semua settings disimpan!');
+    }
+
+    // ==================== API CALLS (TEXT) ====================
+    async function generateText(prompt) {
+      try {
+        return await callGeminiAPI(prompt);
+      } catch (geminiError) {
+        console.warn("Gemini failed, trying Groq...", geminiError.message);
+        if (appData.settings.groqApiKey) {
+          showToast('Gemini limit/error, beralih ke Groq...', 'info');
+          return await callGroqAPI(prompt);
+        } else {
+          throw geminiError;
+        }
+      }
+    }
+
+    async function callGeminiAPI(prompt) {
+      const apiKey = appData.settings.geminiApiKey;
+      if (!apiKey) throw new Error('Gemini API Key belum diisi');
+      const modelId = appData.settings.geminiModelId || 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`;
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error?.message || 'Gagal memanggil Gemini'); }
+      const data = await res.json();
+      return data.candidates[0].content.parts[0].text;
+    }
+
+    async function callGroqAPI(prompt) {
+      const apiKey = appData.settings.groqApiKey;
+      if (!apiKey) throw new Error('Groq API Key belum diisi');
+      const modelId = appData.settings.groqModelId || 'llama-3.3-70b-versatile';
+      const url = `https://api.groq.com/openai/v1/chat/completions`;
+      const res = await fetch(url, { 
+        method: 'POST', 
+        headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, 
+        body: JSON.stringify({ 
+          model: modelId, 
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.7
+        }) 
+      });
+      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error?.message || 'Gagal memanggil Groq'); }
+      const data = await res.json();
+      return data.choices[0].message.content;
+    }
+
+    // ==================== API CALLS (IMAGE) ====================
+    async function generateImage(promptId, outputId, actionsId) {
+      const hfToken = appData.settings.hfApiKey;
+      if (!hfToken) { showToast('Hugging Face Token belum diisi di Settings', 'error'); return; }
+      
+      const prompt = document.getElementById(promptId).value;
+      if (!prompt) { showToast('Prompt kosong!', 'error'); return; }
+      
+      const model = appData.settings.defaultImageModel || 'black-forest-labs/FLUX.1-schnell';
+      const modelName = model.split('/')[1];
+      
+      showLoading(`Generate dengan ${modelName}...`);
+      
+      try {
+        const res = await fetch(`https://router.huggingface.co/hf-inference/models/${model}`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ inputs: prompt })
+        });
+        
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          if (err.error?.includes('loading')) throw new Error('Model sedang loading, coba lagi dalam 20 detik...');
+          throw new Error(err.error || 'Gagal generate');
+        }
+        
+        const blob = await res.blob();
+        const imgUrl = URL.createObjectURL(blob);
+        generatedImages[outputId] = imgUrl;
+        
+        document.getElementById(outputId).innerHTML = `<img src="${imgUrl}" alt="Generated image">`;
+        document.getElementById(actionsId).classList.remove('hidden');
+        showToast(`Gambar berhasil dibuat dengan ${modelName}!`);
+      } catch (e) {
+        showToast(e.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // ==================== COPY & OPEN AI ====================
+    function copyPrompt(id) {
+      const el = document.getElementById(id);
+      el.select();
+      document.execCommand('copy');
+      showToast('Prompt disalin!');
+    }
+
+    function copyAndOpenAI(promptId, aiType) {
+      copyPrompt(promptId);
+      let url = '';
+      if (aiType === 'gemini') url = 'https://gemini.google.com/app';
+      else if (aiType === 'grok') url = 'https://x.com/i/grok';
+      window.open(url, '_blank');
+    }
+
+    function downloadImage(outputId, prefix) {
+      const img = document.getElementById(outputId).querySelector('img');
+      if (!img) { showToast('Tidak ada gambar', 'error'); return; }
+      const a = document.createElement('a');
+      a.href = img.src;
+      a.download = `${prefix}_${Date.now()}.png`;
+      a.target = '_blank';
+      a.click();
+      showToast('Downloading...');
+    }
+
+    // ==================== STORY CREATOR (MARKDOWN) ====================
+    async function generateFullStory() {
+      const idea = document.getElementById('storyIdea').value;
+      if (!idea) { showToast('Isi ide dulu!', 'error'); return; }
+      
+      showLoading('Generate cerita lengkap (Sinopsis + Outline)...');
+      try {
+        const p = `Buat sinopsis dan outline komik lengkap berdasarkan ide berikut:\nIde: ${idea}\nTokoh Utama: ${document.getElementById('mainCharacter').value}\nTotal Halaman: ${document.getElementById('pageCount').value}\n\nWAJIB gunakan format Markdown dengan rapi. Contoh format:\n\n## Sinopsis\n[Tulis sinopsis lengkap di sini]\n\n## Outline Halaman\n\n### Halaman 1\n**SCENE:** Deskripsi adegan\n**VISUAL:** Detail visual\n**DIALOG:** Dialog karakter\n\n### Halaman 2\n... (lanjutkan sampai halaman ${document.getElementById('pageCount').value})\n\nGunakan Bahasa Indonesia.`;
+        
+        const r = await generateText(p);
+        document.getElementById('outlineText').value = r;
+        document.getElementById('storyEditorContainer').classList.remove('hidden');
+        updateMarkdownPreview();
+        showToast('Cerita berhasil dibuat!');
+      } catch (e) {
+        showToast(e.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function updateMarkdownPreview() {
+      const raw = document.getElementById('outlineText').value;
+      document.getElementById('markdownPreview').innerHTML = marked.parse(raw);
+    }
+
+    function parseOutline(text) {
+      const pages = [];
+      // Mendukung ### Halaman 1, ## Halaman 1, dll.
+      const regex = /(?:^#{1,4}\s*HALAMAN\s*(\d+)\s*$)/gmi;
+      const headers = [];
+      let m;
+      while ((m = regex.exec(text)) !== null) headers.push({ index: m.index, length: m[0].length, number: parseInt(m[1]) });
+      if (headers.length === 0) return [{ number: 1, content: text.trim() }];
+      for (let i = 0; i < headers.length; i++) {
+        const start = headers[i].index + headers[i].length;
+        const end = (i + 1 < headers.length) ? headers[i + 1].index : text.length;
+        const content = text.substring(start, end).trim();
+        if (content) pages.push({ number: headers[i].number, content });
+      }
+      return pages;
+    }
+
+    function saveOutline() {
+      const txt = document.getElementById('outlineText').value;
+      if (!txt) return;
+      appData.outlines.push({
+        title: document.getElementById('mainCharacter').value || 'Cerita',
+        idea: document.getElementById('storyIdea').value,
+        pages: parseOutline(txt),
+        rawOutline: txt,
+        createdAt: new Date().toISOString()
+      });
+      saveData(); updateAllSelects();
+      showToast('Outline disimpan!');
+    }
+
+    function loadOutline(i) {
+      const o = appData.outlines[i];
+      document.getElementById('outlineText').value = o.rawOutline;
+      document.getElementById('storyIdea').value = o.idea || '';
+      document.getElementById('mainCharacter').value = o.title === 'Cerita' ? '' : o.title.replace('Cerita ', '');
+      document.getElementById('storyEditorContainer').classList.remove('hidden');
+      updateMarkdownPreview();
+      updateAllSelects();
+    }
+
+    function downloadOutlinePDF() { showToast('Fitur PDF coming soon', 'info'); }
+    function deleteOutline(i) { if(confirm('Hapus?')){ appData.outlines.splice(i,1); saveData(); updateAllSelects(); showToast('Dihapus'); } }
+
+    // ==================== CHARACTER ====================
+    function toggleTrait(btn, t) { btn.classList.toggle('selected'); if (selectedTraits.includes(t)) selectedTraits = selectedTraits.filter(x => x !== t); else selectedTraits.push(t); }
+    
+    async function generateCharacter() {
+      const name = document.getElementById('charName').value;
+      if (!name) { showToast('Nama wajib!', 'error'); return; }
+      showLoading('Buat prompt...');
+      try {
+        let p = `Deskripsi visual karakter:\nNama: ${name}\nGender: ${document.getElementById('charGender').value}\nUsia: ${document.getElementById('charAge').value}\nPeran: ${document.getElementById('charCategory').value}\nSifat: ${selectedTraits.join(', ')}`;
+        if (document.getElementById('charHair').value) p += `\nRambut: ${document.getElementById('charHair').value}`;
+        if (document.getElementById('charFace').value) p += `\nWajah: ${document.getElementById('charFace').value}`;
+        if (document.getElementById('charClothes').value) p += `\nPakaian: ${document.getElementById('charClothes').value}`;
+        if (document.getElementById('charAccessories').value) p += `\nAksesoris: ${document.getElementById('charAccessories').value}`;
+        if (document.getElementById('charCustomPrompt').value) p += `\nTambahan: ${document.getElementById('charCustomPrompt').value}`;
+        p += `\nGaya: ${document.getElementById('charStyle').value}\n\nBuat deskripsi Bahasa Indonesia detail untuk AI image generator. Tanpa teks dalam gambar.`;
+        
+        const r = await generateText(p);
+        document.getElementById('charPrompt').value = r;
+        document.getElementById('characterOutput').classList.remove('hidden');
+        showToast('Prompt siap!');
+      } catch (e) { showToast(e.message, 'error'); } finally { hideLoading(); }
+    }
+
+    function saveCharacter() {
+      const p = document.getElementById('charPrompt').value;
+      const n = document.getElementById('charName').value;
+      if (!p || !n) { showToast('Data kurang!', 'error'); return; }
+      appData.characters.push({
+        name: n, gender: document.getElementById('charGender').value, age: document.getElementById('charAge').value,
+        category: document.getElementById('charCategory').value, style: document.getElementById('charStyle').value,
+        traits: [...selectedTraits], prompt: p, custom: document.getElementById('charCustomPrompt').value,
+        image: generatedImages['charImageOutput'], createdAt: new Date().toISOString()
+      });
+      saveData(); updateAllSelects();
+      document.getElementById('charName').value = '';
+      document.getElementById('charCustomPrompt').value = '';
+      selectedTraits = [];
+      document.querySelectorAll('.trait-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById('characterOutput').classList.add('hidden');
+      showToast('Karakter disimpan!');
+    }
+    function deleteCharacter(i) { appData.characters.splice(i,1); saveData(); updateAllSelects(); showToast('Dihapus'); }
+
+    // ==================== EXECUTION ====================
+    function loadSelectedOutline() {
+      const i = document.getElementById('outlineSelect').value;
+      if (i === '') return;
+      currentOutline = appData.outlines[parseInt(i)];
+      currentPageIndex = 0;
+      const ps = document.getElementById('pageSelect');
+      ps.innerHTML = '<option value="">-- Pilih --</option>' + currentOutline.pages.map((p,x) => `<option value="${x}">Halaman ${p.number}</option>`).join('');
+    }
+
+    function loadSelectedPage() {
+      const i = document.getElementById('pageSelect').value;
+      if (i === '') return;
+      currentPageIndex = parseInt(i);
+      const pg = currentOutline.pages[currentPageIndex];
+      document.getElementById('currentPageIndicator').textContent = `Halaman ${pg.number}`;
+      generatePagePrompt(pg);
+    }
+
+    function getSelectedChars() {
+      const sel = [];
+      document.querySelectorAll('.exec-char-cb:checked').forEach(c => sel.push(appData.characters[parseInt(c.value)]));
+      return sel;
+    }
+
+    async function generatePagePrompt(page) {
+      const chars = getSelectedChars();
+      const custom = document.getElementById('execCustomPrompt').value;
+      showLoading('Buat prompt...');
+      try {
+        let p = `Prompt gambar komik halaman ini:\n\nOutline:\n${page.content}\n\n`;
+        if (chars.length > 0) { p += "Karakter dalam scene:\n"; chars.forEach(c => p += `- ${c.name}: ${c.prompt}\n`); }
+        if (custom) p += `\nInstruksi: ${custom}`;
+        p += `\n\nBuat deskripsi Bahasa Indonesia. Bubble dialog KOSONG tanpa teks. Detail komposisi, ekspresi, background.`;
+        
+        const r = await generateText(p);
+        document.getElementById('execPrompt').value = r;
+        showToast('Prompt siap!');
+      } catch (e) { showToast(e.message, 'error'); } finally { hideLoading(); }
+    }
+
+    function generatePagePromptManually() {
+      const i = document.getElementById('pageSelect').value;
+      if (i === '') return;
+      generatePagePrompt(currentOutline.pages[parseInt(i)]);
+    }
+
+    function prevPage() { if (currentOutline && currentPageIndex > 0) { document.getElementById('pageSelect').value = currentPageIndex - 1; loadSelectedPage(); } }
+    function nextPage() { if (currentOutline && currentPageIndex < currentOutline.pages.length - 1) { document.getElementById('pageSelect').value = currentPageIndex + 1; loadSelectedPage(); } }
+
+    function savePageImage() {
+      if (!currentOutline || !generatedImages['execImageOutput']) { showToast('Tidak ada data!', 'error'); return; }
+      if (!currentOutline.savedPages) currentOutline.savedPages = {};
+      currentOutline.savedPages[currentPageIndex] = { image: generatedImages['execImageOutput'], prompt: document.getElementById('execPrompt').value, savedAt: new Date().toISOString() };
+      saveData();
+      showToast('Halaman disimpan!');
+    }
+
+    // ==================== COVER GENERATOR ====================
+    async function generateCover() {
+      const title = document.getElementById('coverTitle').value;
+      if (!title) { showToast('Judul wajib!', 'error'); return; }
+      showLoading('Buat prompt cover...');
+      
+      const selectedChars = [];
+      document.querySelectorAll('.cover-char-cb:checked').forEach(c => selectedChars.push(appData.characters[parseInt(c.value)]));
+      
+      try {
+        let p = `Buat prompt untuk cover komik/buku:\nJudul: ${title}\nDeskripsi: ${document.getElementById('coverDesc').value}\n`;
+        if (selectedChars.length > 0) { p += "Karakter di cover:\n"; selectedChars.forEach(c => p += `- ${c.name}: ${c.prompt}\n`); }
+        p += `\nGaya: ${document.getElementById('coverStyle').value}`;
+        if (document.getElementById('coverCustomPrompt').value) p += `\nInstruksi: ${document.getElementById('coverCustomPrompt').value}`;
+        p += `\n\nBuat deskripsi Bahasa Indonesia untuk cover yang menarik. Layout profesional, judul tidak perlu dalam gambar.`;
+        
+        const r = await generateText(p);
+        document.getElementById('coverPrompt').value = r;
+        showToast('Prompt cover siap!');
+      } catch (e) { showToast(e.message, 'error'); } finally { hideLoading(); }
+    }
+
+    function saveCover() {
+      const title = document.getElementById('coverTitle').value;
+      const prompt = document.getElementById('coverPrompt').value;
+      if (!title || !prompt) { showToast('Data kurang!', 'error'); return; }
+      appData.covers.push({
+        title, prompt, desc: document.getElementById('coverDesc').value,
+        image: generatedImages['coverImageOutput'], createdAt: new Date().toISOString()
+      });
+      saveData(); updateSavedLists();
+      document.getElementById('coverTitle').value = '';
+      document.getElementById('coverDesc').value = '';
+      document.getElementById('coverCustomPrompt').value = '';
+      document.getElementById('coverImageOutput').innerHTML = '<span class="text-gray-400 text-sm">Hasil cover</span>';
+      document.getElementById('coverImageActions').classList.add('hidden');
+      showToast('Cover disimpan!');
+    }
+    function deleteCover(i) { appData.covers.splice(i,1); saveData(); updateSavedLists(); showToast('Dihapus'); }
+
+    // ==================== POSTER ====================
+    async function generatePoster() {
+      const desc = document.getElementById('posterDesc').value;
+      if (!desc) { showToast('Deskripsi wajib!', 'error'); return; }
+      showLoading('Buat prompt poster...');
+      try {
+        const r = await generateText(`Buat prompt poster ${document.getElementById('posterType').value}:\nDeskripsi: ${desc}\n\nBahasa Indonesia. Area teks kosong. Layout profesional.`);
+        document.getElementById('posterPrompt').value = r;
+        showToast('Prompt siap!');
+      } catch (e) { showToast(e.message, 'error'); } finally { hideLoading(); }
+    }
+
+    function savePoster() {
+      const p = document.getElementById('posterPrompt').value;
+      if (!p) return;
+      appData.posters.push({ desc: document.getElementById('posterDesc').value, type: document.getElementById('posterType').value, prompt: p, image: generatedImages['posterImageOutput'], createdAt: new Date().toISOString() });
+      saveData();
+      document.getElementById('posterDesc').value = '';
+      document.getElementById('posterImageOutput').innerHTML = '<span class="text-gray-400 text-sm">Hasil poster</span>';
+      document.getElementById('posterImageActions').classList.add('hidden');
+      showToast('Poster disimpan!');
+    }
+
+    // ==================== DATA MANAGEMENT ====================
+    function exportData() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `gambarind_backup_${Date.now()}.json`;
+      a.click();
+      showToast('Data di-export!');
+    }
+    function clearAllData() {
+      if (confirm('Hapus SEMUA data?')) {
+        localStorage.removeItem('gambarind_data_v4');
+        location.reload();
+      }
+    }
+  </script>
+</body>
+</html>
